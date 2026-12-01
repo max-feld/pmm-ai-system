@@ -1,84 +1,117 @@
 # PMM AI System
 
-A system of seven AI-powered skills for B2B product marketing. Each skill encodes a specific PMM workflow with operator frameworks, structured inputs, routing logic, quality standards, and stress tests built in.
+An operating system for B2B product marketing, built on Claude. Eight skills, one shared context layer, a weekly schedule that runs without me, live connections to your CRM, call recordings and product data, and a feedback loop that scores whether the work actually worked.
+
+The first version of this repo was a set of seven framework-driven skills. This version is how I run product marketing today, published as method only so other PMMs can fork it and build their own. The biggest change isn't more skills. It's that the system now diagnoses before it writes, tests claims against buyers instead of grading its own homework, and keeps score.
 
 ## Why a system, not a prompt library
 
-Most "AI for marketers" content stops at prompts. A prompt is a single instruction. A skill is a workflow: it loads context, diagnoses the job, routes to the right framework, produces structured output, runs quality checks, and feeds results into downstream skills.
+A prompt gives you a draft. A system gives you a draft that knows your market, a reason to make it, a way to tell whether it worked, and a memory of what didn't.
 
-The difference matters. A prompt for competitive analysis gives you a generic summary. A skill for competitive analysis loads your positioning context, applies Dunford's competitive alternatives framework (which includes do-nothing, in-house, and agency alternatives most CI programs miss), cross-references product documentation against marketing claims, captures Sharp's distinctive brand assets, and produces a battlecard structured for a rep under pressure in a live deal. Then the next skill in the system reads that battlecard when building launch messaging.
+Every skill here reads the same context layer, so work compounds instead of starting from zero. Every material output ships with a bet that gets checked later. And the system reviews itself every other week, including blind tests against plain Claude with no skill at all.
 
-Every skill in this system reads from and writes to a shared context layer, so work compounds across the full PMM surface instead of starting from zero each session.
+## A week in the system
 
-## Before you run anything: what you need to provide
+| When | What runs | What it produces |
+|---|---|---|
+| Monday | PLG Pulse (`plg-analyst`, Pulse mode) | The weekly trial read: how the test looks, where it's projecting, where to focus, how the nurture emails are doing, plus a scored predictions log |
+| Every other Monday | Chief-of-staff review (`pmm-chief-of-staff`) | Scores due bets, flags work that shipped without one, checks skills for stale facts, proposes at most three changes |
+| Monday, Wednesday, Friday | News digest | Competitor and category moves worth knowing, in one short read |
+| Weekly | Competitor pulse | Dated competitor moves for the tracker and battlecards |
+| Daily | PLG deal tracker refresh | Signup volume, lead quality and PLG-influenced pipeline on a live dashboard |
+| Friday | PLG Deep Dive (`plg-analyst`, Deep Dive mode) | The binding constraint on PLG pipeline, why it exists, the bet to move it, and new predictions |
+| On demand | Everything else | Positioning, battlecards, launches, pricing, research |
 
-The frameworks are built in. The company-specific context is not — and that's intentional. Generic inputs produce generic output. Before running any skill, you populate the Context Foundation file with your specifics:
+Scheduled runs happen unattended. They state their assumptions at the top instead of waiting for answers, and they never restructure files or change a schedule on their own: anything structural comes back as a proposal.
 
-| Input area | What to provide |
-|------------|----------------|
-| Product | What it does, real differentiators, feature set, roadmap direction |
-| Pricing and packaging | Tiers, value metric, free/trial motion if applicable |
-| Competitive landscape | Direct competitors, indirect alternatives, do-nothing option, in-house build |
-| Audience | ICP profile, persona breakdown, trigger events, buying fears |
-| Sales motion | How deals are sourced, cycle length, where they stall, how reps actually sell |
-| Current positioning | Existing messaging, perception gaps, known objections |
+## The skills
 
-The Context Foundation skill structures these inputs against the operating frameworks. Every downstream skill inherits the result. This is what separates the system from a prompt library: the frameworks run on your specific reality, not a generic approximation of it.
+| Skill | What it does | Frameworks it uses as tools |
+|---|---|---|
+| `pmm-context` | Owns the shared context file every skill reads. Builds it from dated source docs, not memory, and flags every file that copies it when something changes | Ritson (diagnosis, strategy, tactics), Dunford (positioning components) |
+| `pmm-messaging` | Positioning, message houses, value props, narratives, page copy, talk tracks, demo scripts, and copy reviews of other teams' drafts | Dunford, Raskin (strategic narrative), Sharp (category entry points), Laja and Wynter (message testing) |
+| `pmm-competitive` | Battlecards, CI briefs, comparison pages, market maps, deal one-pagers, churn-defense playbooks, and the competitor tracker | Dunford (competitive alternatives), Sharp (distinctive assets) |
+| `pmm-research` | Win/loss from deal and call data, JTBD, VoC, ICP and personas, usage research, market sizing, a graded third-party stats library, and the measurement behind every other skill's bets | Ritson (research first), Moesta (JTBD, forces of progress) |
+| `pmm-gtm` | Launch briefs, tiering, timelines, channel plans, enablement plans, risk registers, launch and program retros | Oakley (launch tiering), Kramer (audiences, goals, strategies, tactics), Raskin |
+| `pmm-pricing` | Value metric and packaging logic, usage and credit messaging, promotional programs, PLG upgrade mechanics, competitive pricing response | Poyar (value metrics, packaging, PLG benchmarks) |
+| `plg-analyst` | Two modes. Pulse: the weekly trial read. Deep Dive: the pipeline driver tree and binding constraint, activation-moment discovery, PQL scoring and backtests, handoff leaks, experiment design with power math, a growth backlog and a predictions log | Poyar, Sharp (light-buyer reality), Reforge (activation, loops), Verna (product-led sales) |
+| `pmm-chief-of-staff` | Reviews the whole pack every other week: are the skills helping me win, and where are they quietly getting in the way? | The feedback loop below |
 
-## The system
+## How every skill works now
 
-| Skill | What it does | Frameworks |
-|-------|-------------|------------|
-| [Context Foundation](skills/context-foundation.md) | Builds and maintains the shared knowledge base every other skill reads from | Ritson (diagnosis → strategy → tactics), Dunford (positioning components), Sharp (mental availability, CEPs), Kramer (audiences → goals → strategies → tactics) |
-| [Positioning & Messaging](skills/positioning-messaging.md) | Builds positioning frameworks, message houses, value props, and launch narratives using the right framework for the job | Dunford, Fletch (Pierri & Kaminski), Raskin, Neumeier, Sharp + Laja stress tests |
-| [Competitive Intelligence](skills/competitive-intel.md) | Produces battlecards, comparison pages, and competitive monitoring with research across marketing claims, product docs, and brand assets | Dunford (competitive alternatives), Sharp (distinctive brand assets) |
-| [Buyer Research](skills/buyer-research.md) | Runs win/loss analysis, JTBD mapping, VoC synthesis, and message testing | Ritson (diagnosis-first research design), Moesta (JTBD + forces of progress), Dunford (win/loss spine), Laja/Wynter (message testing) |
-| [Go-to-Market](skills/go-to-market.md) | Builds launch playbooks, GTM timelines, sales enablement, and cross-functional coordination | Ritson (diagnose before you plan), Oakley (launch tiering), Kramer (audiences → goals → strategies → tactics), Raskin (strategic narrative) |
-| [Pricing & Packaging](skills/pricing-packaging.md) | Develops pricing strategy, tier structure, value metric selection, and PLG pricing mechanics | Poyar (value metrics, PLG benchmarks, packaging principles) |
-| [PLG Growth Pulse](skills/plg-growth-pulse.md) | Weekly PLG health check benchmarked against industry data | Poyar (PLG benchmarks by ACV band), Sharp (light-buyer reality) |
+The first version routed each job to a framework and finished with a self-graded stress test. That produced well-made documents that weren't always the right documents. Every skill now follows the same house style:
 
-## How the system connects
+1. **Diagnose the problem, not the deliverable.** "We need a battlecard" is a deliverable. Step 0 names the problem with its evidence, picks the likely cause from a stated list (positioning, buying committee, reach, delivery, proof, price, timing), runs the cheapest check, and hands off when the cause belongs to another skill. Sometimes the answer is "the card isn't the problem."
+2. **Light or Full context.** Quick edits load the context file and the lessons. Foundational work loads the full source library. Same rigor, less drag.
+3. **Method, not news.** Skills hold method, judgment and pointers. Prices, dates, live programs and competitor facts live in the context file and source docs, so a skill never ships a stale fact.
+4. **Frameworks are tools, not the outline.** They stay where they do work. Outputs are organized around the reader's question, and framework names never appear in the deliverable.
+5. **Test against buyers.** Call recordings, win/loss and deal data come first. Lens checks (would a buyer get this in five seconds? does it survive a competitor's name swapped in?) are labelled as Claude's opinion, never reported as "passed."
+6. **Ship it with a bet.** Material outputs write a falsifiable prediction to the Bets Log before they ship.
+
+## The context layer
 
 ```
-Context Foundation
-    ├── Positioning & Messaging
-    │     ├── Go-to-Market (reads messaging, writes launch plans)
-    │     └── Competitive Intel (reads positioning, writes battlecards)
-    ├── Buyer Research (reads ICP, writes insights that update context)
-    ├── Pricing & Packaging (reads ICP + competitive, writes packaging)
-    └── PLG Growth Pulse (reads context weekly, benchmarks against Poyar)
+CLAUDE.md                     How I work: standing rules, folder map, who's who
+  └── pmm-context.md          The shared context file (owned by pmm-context)
+        ├── Source Docs/      Dated source documents, each with owner and status in a source index
+        ├── PMM Lessons.md    Judgment learned the hard way, read by every skill
+        ├── PMM Bets Log.md   Every material bet, scored later
+        └── System of record  Your wiki or docs tool for messaging, roadmap and enablement; the folder mirrors it
+                │
+   ┌────────────┼──────────────┬──────────────┬──────────────┬──────────────┐
+messaging   competitive     research         gtm           pricing      plg-analyst
+   └────────────┴──────────────┴──── bets ─────┴──────────────┴──────────────┘
+                                      │
+                             pmm-chief-of-staff
+                    scores bets, proposes lessons and skill changes
 ```
 
-The Context Foundation skill runs first. It builds the shared knowledge base (market diagnosis, positioning components, competitive landscape, ICP, mental availability mapping) that every downstream skill inherits. When any skill produces new insight (a win/loss pattern, a competitive shift, a PLG metric trend), it updates the context layer so the next skill session starts smarter.
+Skills don't rewrite the context on their own. Findings flow back through one owner: `pmm-context` updates the context file, and the chief-of-staff review proposes lesson changes that I approve.
 
-## The frameworks baked in
+## The feedback loop
 
-- **April Dunford** (Obviously Awesome) — positioning components, competitive alternatives
-- **Mark Ritson** — diagnosis → strategy → tactics, research-first discipline
-- **Byron Sharp** (How Brands Grow) — mental availability, CEPs, distinctive brand assets, light-buyer reality
-- **Andy Raskin** — strategic narrative for B2B SaaS
-- **Emily Kramer** (MKT1) — audiences → goals → strategies → tactics
-- **Bob Moesta** (JTBD) — forces of progress, switch interview methodology
-- **Jason Oakley** (Productive PMM) — launch tiering (T1/T2/T3) and launch operations
-- **Kyle Poyar** — PLG benchmarks by ACV band, value metrics, packaging principles
-- **Peep Laja** (CXL) — message testing, conversion, PLG
-- **Martina Lauchengco** (Loved) — PMM operating model, product-market fit signals
-- **Marty Neumeier** (Brand Gap, Zag) — brand differentiation, category design
+- **Bets Log.** Every material asset ships with a bet: what should change, the metric and its base, the expected range, the null result, and a check date. Bets are never edited after the fact. A wrong bet stays wrong, and its lesson is the valuable part.
+- **Predictions Log.** `plg-analyst` writes dated, falsifiable predictions every Deep Dive and scores them when they resolve, with a running hit rate. If the analyst is wrong more often than right, the report says what that implies about the model.
+- **Lessons.** When two or more bets, retros or studies point the same way, the review proposes a lesson. Lessons are judgment ("most competitor losses are buying-committee losses with a competitor's name attached"), never news.
+- **Blind ablation, every quarter.** Each skill runs against a clean arm: the same model, inputs and context, but no skill method. A third agent judges both outputs blind against the reader's actual question, and my own blind pick overrides it.
+- **A queue limit.** The review proposes at most three changes, and nothing new while three or more earlier proposals are still waiting. A system that improves itself also needs to stop rewriting itself.
 
-When the system draws on these frameworks, it weaves them into the workflow as operating logic, not as citations. Senior PMMs who articulate strong frameworks as their own thinking come off as practitioners. Senior PMMs who recite framework names come off as academic.
+## Connected data
 
-## What this system has produced
-
-- A competitive intelligence program with 12 maintained battlecards and 75% reduction in ad-hoc research time
-- AI positioning for a skeptical creative audience that turned resistance into adoption
-- A PLG motion built from scratch inside a sales-led org, with weekly benchmarked health checks
-- Launch playbooks that compressed messaging development from weeks to days
-- Win/loss analysis structured around forces of progress, not post-rationalized survey responses
+The skills pull data instead of asking you to paste it. Connect whatever you run: a CRM (deals, contacts, email analytics), a call recorder, product analytics (events, funnels, replays), a data warehouse, review sites, your docs or wiki, a shared drive, team chat, and your in-app guidance tool. When a connector fails, the output says which query failed instead of filling the gap from memory.
 
 ## How I think about AI in PMM
 
-AI doesn't replace the strategic judgment in product marketing. It replaces the manual labor that used to sit between a strategic question and a useful answer.
+AI doesn't replace the strategic judgment in product marketing. It replaces the manual labor between a strategic question and a useful answer.
 
-The pattern across every skill in this system is the same: AI compresses research, synthesis, and first-draft generation so I spend more time on the work that actually matters — positioning decisions, narrative architecture, go-to-market sequencing, the politics of getting a room full of stakeholders to agree on a story. The human judgment layer never gets automated. The grunt work does.
+AI compresses research, synthesis and first drafts, so more of my time goes to the work that matters: positioning decisions, narrative architecture, launch sequencing, and getting a room of stakeholders to agree on a story. The judgment layer never gets automated. The grunt work does.
 
-The key insight that made this system work: generic AI prompts produce generic output. AI grounded in specific frameworks, structured inputs, quality standards, and stress tests produces output at the level of a senior practitioner's first draft. That's the difference between "use AI for competitive research" and a skill that knows to check product documentation against marketing claims, capture distinctive brand assets most CI programs miss, and structure the battlecard for a rep under pressure in a live deal.
+Generic prompts produce generic output. AI grounded in your context, your buyers' own words and a diagnosis of the real problem produces a senior practitioner's first draft. And because it keeps score, I find out which of those drafts actually moved a deal.
+
+## Repo layout
+
+```
+README.md
+skills/
+  pmm-context.md
+  pmm-messaging.md
+  pmm-competitive.md
+  pmm-research.md
+  pmm-gtm.md
+  pmm-pricing.md
+  plg-analyst.md
+  pmm-chief-of-staff.md
+templates/
+  PMM Bets Log.md
+  PMM Lessons.md
+```
+
+The skills are published as method only. Company facts, numbers, people and deals live in the context file, which isn't in this repo.
+
+## Using it yourself
+
+1. Write your own `pmm-context.md`: positioning, ICP and buying committee, competitive landscape, pricing, sales motion, PLG baseline, priorities, proof points. Every skill reads it first.
+2. Start a `Source Docs/` folder for the documents the context file is built from, and an empty Bets Log and Lessons file from `templates/`.
+3. Install the skills and adjust the file paths to your folder.
+4. Schedule the PLG Pulse and the chief-of-staff review once there's enough data to read.
+5. Ship your first asset with a bet. That's where the system starts paying for itself.
